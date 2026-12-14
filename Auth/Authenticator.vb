@@ -26,9 +26,9 @@ Class Authenticator
 
                 Dim success = Verify(password, passwordHash)
 
-                Return New UserDetails(normalizedUsername, success, isAdmin)
-
                 reader.Close()
+
+                Return New UserDetails(normalizedUsername, success, isAdmin)
             End If
         Catch ex As Exception
             HandleFatalException("A fatal error occurred", ex)
