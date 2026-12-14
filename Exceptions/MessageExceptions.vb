@@ -8,7 +8,7 @@
             "FATAL",
             ex
         )
-        Application.Exit()
+        Environment.Exit(1)
     End Sub
 
     Public Sub HandleNormalException(message As String, ex As Exception)

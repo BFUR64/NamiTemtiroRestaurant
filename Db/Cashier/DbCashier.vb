@@ -175,7 +175,7 @@ Public Class DbCashier
         )
         command.Parameters.AddWithValue("@paymentMethod", paymentMethod)
 
-        Dim paymentMethodId As Integer = Convert.ToInt32(command.ExecuteScalar())
+        Dim paymentMethodId As Integer = Integer.Parse(command.ExecuteScalar())
 
         ' Insert order
         command = New MySqlCommand(
