@@ -104,4 +104,68 @@ Public Class CashierDashboard
         Dim addItemForm = New CashierAddItem(orderItems, dbCasher)
         addItemForm.Show()
     End Sub
+
+    Private Sub Button_History_Click(sender As Object, e As EventArgs) Handles Button_History.Click
+        Dim cashierHistory As New CashierHistory(connection)
+        cashierHistory.Show()
+    End Sub
+
+    Private Sub Button_PlaceOrder_Click(sender As Object, e As EventArgs) Handles Button_PlaceOrder.Click
+        If ComboBox_OrderType.SelectedItem Is Nothing Then
+            MessageBox.Show("Please select an order type.")
+            Return
+        End If
+
+        If ComboBox_PaymentMethod.SelectedItem Is Nothing Then
+            MessageBox.Show("Please select a payment method.")
+            Return
+        End If
+
+        If orderItems.Count = 0 Then
+            MessageBox.Show("Please add at least one item to the order.")
+            Return
+        End If
+
+        Dim orderType As String =
+        ComboBox_OrderType.SelectedItem.ToString()
+
+        Dim paymentMethod As String =
+        ComboBox_PaymentMethod.SelectedItem.ToString()
+
+        Dim result = MessageBox.Show(
+            "Place this order?" & Environment.NewLine &
+            "Total: " & TextBox_Total.Text,
+            "Confirm Order",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question
+        )
+
+        Try
+            If result = DialogResult.Yes Then
+                Dim orderId = dbCasher.PlaceOrder(
+                    orderType,
+                    paymentMethod,
+                    orderItems
+                )
+
+                orderItems.Clear()
+                orderBinding.ResetBindings(False)
+
+                TextBox_Total.Text = "₱ 0.00"
+
+                ComboBox_OrderType.SelectedIndex = -1
+                ComboBox_PaymentMethod.SelectedIndex = -1
+
+                MessageBox.Show(
+                    "Order successfully placed!" & Environment.NewLine &
+                    "Order ID: " & orderId.ToString(),
+                    "Order Successful",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                )
+            End If
+        Catch ex As Exception
+            HandleNormalException("Failed to place an order", ex)
+        End Try
+    End Sub
 End Class

@@ -1,4 +1,5 @@
-﻿Imports System.Security.Authentication.ExtendedProtection
+﻿Imports System.ComponentModel
+Imports System.Security.Authentication.ExtendedProtection
 Imports MySql.Data.MySqlClient
 
 Public Class DbCashier
@@ -120,5 +121,98 @@ Public Class DbCashier
         End Try
 
         Return categories
+    End Function
+
+    Public Function GetOrderHistory(selectedDate As DateTime) As DataTable
+        DbUtils.AttemptConnection(connection)
+
+        Dim queryString As String =
+            "SELECT " &
+            "o.order_id AS OrderID, " &
+            "o.order_datetime AS OrderDateTime, " &
+            "ot.order_type_name AS OrderType, " &
+            "pm.payment_method_name AS PaymentMethod, " &
+            "SUM(oi.quantity) AS Items, " &
+            "SUM(oi.quantity * oi.historical_product_price) AS OrderTotal " &
+            "FROM orders o " &
+            "INNER JOIN order_items oi ON o.order_id = oi.fk_order_id " &
+            "INNER JOIN order_types ot ON o.fk_order_type_id = ot.order_type_id " &
+            "INNER JOIN payment_methods pm ON o.fk_payment_method_id = pm.payment_method_id " &
+            "WHERE o.order_datetime >= @startDate " &
+            "AND o.order_datetime < @endDate " &
+            "GROUP BY o.order_id, o.order_datetime, " &
+            "ot.order_type_name, pm.payment_method_name " &
+            "ORDER BY o.order_datetime DESC"
+
+        Dim history As New DataTable()
+
+        Dim adapter As New MySqlDataAdapter(queryString, connection)
+        adapter.SelectCommand.Parameters.AddWithValue("@startDate", selectedDate.Date)
+        adapter.SelectCommand.Parameters.AddWithValue("@endDate", selectedDate.Date.AddDays(1))
+
+        adapter.Fill(history)
+
+        adapter.Dispose()
+
+        Return history
+    End Function
+
+    Public Function PlaceOrder(orderType As String, paymentMethod As String, items As BindingList(Of OrderItem)) As Integer
+        DbUtils.AttemptConnection(connection)
+
+        ' Get order type ID
+        Dim command As New MySqlCommand(
+            "SELECT order_type_id FROM order_types WHERE order_type_name = @orderType",
+            connection
+        )
+        command.Parameters.AddWithValue("@orderType", orderType)
+
+        Dim orderTypeId As Integer = Integer.Parse(command.ExecuteScalar())
+
+        ' Get payment method ID
+        command = New MySqlCommand(
+            "SELECT payment_method_id FROM payment_methods WHERE payment_method_name = @paymentMethod",
+            connection
+        )
+        command.Parameters.AddWithValue("@paymentMethod", paymentMethod)
+
+        Dim paymentMethodId As Integer = Convert.ToInt32(command.ExecuteScalar())
+
+        ' Insert order
+        command = New MySqlCommand(
+            "INSERT INTO orders (order_datetime, fk_order_type_id, fk_payment_method_id) " &
+            "VALUES (@dateTime, @orderTypeId, @paymentMethodId)",
+            connection
+        )
+
+        command.Parameters.AddWithValue("@dateTime", DateTime.Now)
+        command.Parameters.AddWithValue("@orderTypeId", orderTypeId)
+        command.Parameters.AddWithValue("@paymentMethodId", paymentMethodId)
+
+        command.ExecuteNonQuery()
+
+        ' Get generated order ID
+        command = New MySqlCommand("SELECT LAST_INSERT_ID()", connection)
+
+        Dim orderId As Integer = Convert.ToInt32(command.ExecuteScalar())
+
+        ' Insert order items
+        For Each item As OrderItem In items
+            command = New MySqlCommand(
+                "INSERT INTO order_items " &
+                "(fk_order_id, fk_product_id, quantity, historical_product_price) " &
+                "VALUES (@orderId, @productId, @quantity, @price)",
+                connection
+            )
+
+            command.Parameters.AddWithValue("@orderId", orderId)
+            command.Parameters.AddWithValue("@productId", item.ProductID)
+            command.Parameters.AddWithValue("@quantity", item.Quantity)
+            command.Parameters.AddWithValue("@price", item.ProductPrice)
+
+            command.ExecuteNonQuery()
+        Next
+
+        Return orderId
     End Function
 End Class
