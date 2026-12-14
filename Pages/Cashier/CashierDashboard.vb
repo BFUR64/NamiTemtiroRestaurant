@@ -90,7 +90,7 @@ Public Class CashierDashboard
         If columnName = "EditColumn" Then
             Dim selectedItem = orderItems(e.RowIndex)
             Dim editForm = New CashierEditItem(selectedItem, orderBinding)
-            editForm.ShowDialog()
+            editForm.Show()
         End If
     End Sub
 

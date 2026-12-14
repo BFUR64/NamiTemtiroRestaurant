@@ -65,7 +65,7 @@ Partial Class CashierEditItem
         FormBorderStyle = FormBorderStyle.FixedSingle
         Icon = CType(resources.GetObject("$this.Icon"), Icon)
         MaximizeBox = False
-        MdiChildrenMinimizedAnchorBottom = False
+        MinimizeBox = False
         Name = "CashierEditItem"
         StartPosition = FormStartPosition.CenterScreen
         Text = "CashierEditItem"
