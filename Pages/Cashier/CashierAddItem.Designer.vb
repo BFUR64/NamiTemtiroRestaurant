@@ -38,11 +38,14 @@ Partial Class CashierAddItem
         ' 
         DataGridView_AddItem.AllowUserToAddRows = False
         DataGridView_AddItem.AllowUserToDeleteRows = False
+        DataGridView_AddItem.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
         DataGridView_AddItem.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
         DataGridView_AddItem.Location = New Point(50, 79)
+        DataGridView_AddItem.MultiSelect = False
         DataGridView_AddItem.Name = "DataGridView_AddItem"
         DataGridView_AddItem.ReadOnly = True
         DataGridView_AddItem.RowHeadersWidth = 51
+        DataGridView_AddItem.SelectionMode = DataGridViewSelectionMode.FullRowSelect
         DataGridView_AddItem.Size = New Size(700, 300)
         DataGridView_AddItem.TabIndex = 0
         ' 

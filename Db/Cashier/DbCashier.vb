@@ -1,5 +1,4 @@
 ﻿Imports System.ComponentModel
-Imports System.Security.Authentication.ExtendedProtection
 Imports MySql.Data.MySqlClient
 
 Public Class DbCashier

@@ -4,7 +4,8 @@ Imports Raffinert.FuzzySharp
 Public Class CashierAddItem
     Dim orderItems As BindingList(Of OrderItem)
 
-    Dim products As New List(Of Product)
+    Dim availableProducts As New List(Of Product)
+
     Dim sortedProducts As New List(Of Product)
     Dim productBinding As New BindingSource()
 
@@ -21,17 +22,17 @@ Public Class CashierAddItem
     End Sub
 
     Private Sub Initialize_Products(dbCashier As DbCashier)
-        Dim currentProducts = dbCashier.GetProducts()
+        Dim storeProducts = dbCashier.GetProducts()
 
-        For Each product In currentProducts
+        For Each product In storeProducts
             If Not product.IsAvailable Then
                 Continue For
             End If
 
-            products.Add(product)
+            availableProducts.Add(product)
         Next
 
-        sortedProducts.AddRange(products)
+        sortedProducts.AddRange(availableProducts)
         productBinding.DataSource = sortedProducts
     End Sub
 
@@ -58,9 +59,6 @@ Public Class CashierAddItem
         })
 
         DataGridView_AddItem.DataSource = productBinding
-
-        DataGridView_AddItem.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
-        DataGridView_AddItem.SelectionMode = DataGridViewSelectionMode.FullRowSelect
     End Sub
 
     Private Sub DataGridView_AddItem_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs) Handles DataGridView_AddItem.CellFormatting
@@ -84,11 +82,7 @@ Public Class CashierAddItem
         ComboBox_Category.DataSource = categoryNames
     End Sub
 
-    Private Sub TextBox_Search_TextChanged(sender As Object, e As EventArgs) Handles TextBox_Search.TextChanged
-        RefreshProducts()
-    End Sub
-
-    Private Sub ComboBox_Category_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ComboBox_Category.SelectedIndexChanged
+    Private Sub ProductRefreshHandler_OnChange(sender As Object, e As EventArgs) Handles TextBox_Search.TextChanged, ComboBox_Category.SelectedIndexChanged
         RefreshProducts()
     End Sub
 
@@ -98,53 +92,35 @@ Public Class CashierAddItem
         Dim query = TextBox_Search.Text.Trim()
         Dim selectedCategory = ComboBox_Category.SelectedItem.ToString()
 
-        Dim productSortedByCategory As New List(Of Product)
+        Dim productsSortedByCategory As New List(Of Product)
 
         ' Category filtering
-        For Each product In products
+        For Each product In availableProducts
             If selectedCategory <> "All Categories" AndAlso product.CategoryName <> selectedCategory Then
                 Continue For
             End If
 
-            productSortedByCategory.Add(product)
+            productsSortedByCategory.Add(product)
         Next
 
         ' Search Filtering
         If Not String.IsNullOrWhiteSpace(query) Then
             Dim result = Process.ExtractSortedBy(
                 query,
-                productSortedByCategory,
+                productsSortedByCategory,
                 Function(p) p.ProductName,
                 cutoff:=50
             )
 
             sortedProducts.AddRange(result.Select(Function(r) r.Value))
         Else
-            sortedProducts.AddRange(productSortedByCategory)
+            sortedProducts.AddRange(productsSortedByCategory)
         End If
 
         productBinding.ResetBindings(False)
     End Sub
 
-    Private Sub TextBox_Search_KeyDown(sender As Object, e As KeyEventArgs) Handles TextBox_Search.KeyDown
-        If e.KeyCode = Keys.Enter Then
-            Checkout()
-        End If
-    End Sub
-
-    Private Sub ComboBox_Category_KeyDown(sender As Object, e As KeyEventArgs) Handles ComboBox_Category.KeyDown
-        If e.KeyCode = Keys.Enter Then
-            Checkout()
-        End If
-    End Sub
-
-    Private Sub TextBox_Quantity_KeyDown(sender As Object, e As KeyEventArgs) Handles TextBox_Quantity.KeyDown
-        If e.KeyCode = Keys.Enter Then
-            Checkout()
-        End If
-    End Sub
-
-    Private Sub DataGridView_AddItem_KeyDown(sender As Object, e As KeyEventArgs) Handles DataGridView_AddItem.KeyDown
+    Private Sub CheckoutHandler_KeyDown(sender As Object, e As KeyEventArgs) Handles TextBox_Search.KeyDown, ComboBox_Category.KeyDown, TextBox_Quantity.KeyDown, DataGridView_AddItem.KeyDown
         If e.KeyCode = Keys.Enter Then
             Checkout()
         End If

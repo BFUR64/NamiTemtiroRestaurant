@@ -6,7 +6,6 @@ Public Class CashierDashboard
     Dim dbCasher As DbCashier
 
     Dim orderItems As New BindingList(Of OrderItem)
-
     Dim orderBinding As New BindingSource()
 
     Public Sub New(connection As MySqlConnection)
@@ -19,26 +18,6 @@ Public Class CashierDashboard
         Initialize_DataGridView()
 
         AddHandler orderBinding.ListChanged, AddressOf OrderItems_ListChanged
-    End Sub
-
-    Private Sub Button_Logout_Click(sender As Object, e As EventArgs) Handles Button_Logout.Click
-        Dim result = MessageBox.Show("Are you sure you want to logout?", "Logout Confirmation", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
-
-        If result = DialogResult.Yes Then
-            Navigator.NavigateTo(New LoginPage(connection))
-
-            MessageBox.Show("Thank you for using the system. You have been logged out.", "Logout Successful", MessageBoxButtons.OK, MessageBoxIcon.Information)
-        End If
-    End Sub
-
-    Private Sub OrderItems_ListChanged(sender As Object, e As ListChangedEventArgs)
-        Dim total As Decimal
-
-        For Each item As OrderItem In orderItems
-            total += item.Subtotal
-        Next
-
-        TextBox_Total.Text = "₱ " & total.ToString("F2")
     End Sub
 
     Private Sub LoadLookups()
@@ -57,7 +36,6 @@ Public Class CashierDashboard
             .Text = "Edit",
             .UseColumnTextForButtonValue = True
         }
-
         DataGridView_OrderList.Columns.Insert(0, editButtonColumn)
 
         Dim removeButtonColumn As New DataGridViewButtonColumn With {
@@ -66,17 +44,34 @@ Public Class CashierDashboard
             .Text = "Remove",
             .UseColumnTextForButtonValue = True
         }
-
         DataGridView_OrderList.Columns.Add(removeButtonColumn)
+    End Sub
 
-        DataGridView_OrderList.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+    Private Sub Button_Logout_Click(sender As Object, e As EventArgs) Handles Button_Logout.Click
+        Dim result = MessageBox.Show("Are you sure you want to logout?", "Logout Confirmation", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
+
+        If result = DialogResult.Yes Then
+            NavigateTo(New LoginPage(connection))
+
+            MessageBox.Show("Thank you for using the system. You have been logged out.", "Logout Successful", MessageBoxButtons.OK, MessageBoxIcon.Information)
+        End If
+    End Sub
+
+    Private Sub OrderItems_ListChanged(sender As Object, e As ListChangedEventArgs)
+        Dim total As Decimal
+
+        For Each item As OrderItem In orderItems
+            total += item.Subtotal
+        Next
+
+        TextBox_Total.Text = "₱ " & total.ToString("F2")
     End Sub
 
     Private Sub DataGridView_OrderList_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs) Handles DataGridView_OrderList.CellFormatting
         Dim columnName = DataGridView_OrderList.Columns(e.ColumnIndex).Name
 
         If columnName = "ProductPrice" Or columnName = "Subtotal" Then
-            If e.Value IsNot Nothing Then
+            If Not e.Value = Nothing Then
                 e.Value = "₱ " & Convert.ToDecimal(e.Value).ToString("F2")
                 e.FormattingApplied = True
             End If
@@ -96,7 +91,6 @@ Public Class CashierDashboard
             Dim selectedItem = orderItems(e.RowIndex)
             Dim editForm = New CashierEditItem(selectedItem, orderBinding)
             editForm.ShowDialog()
-            orderBinding.ResetBindings(False)
         End If
     End Sub
 
@@ -126,11 +120,9 @@ Public Class CashierDashboard
             Return
         End If
 
-        Dim orderType As String =
-        ComboBox_OrderType.SelectedItem.ToString()
+        Dim orderType As String = ComboBox_OrderType.SelectedItem.ToString()
 
-        Dim paymentMethod As String =
-        ComboBox_PaymentMethod.SelectedItem.ToString()
+        Dim paymentMethod As String = ComboBox_PaymentMethod.SelectedItem.ToString()
 
         Dim result = MessageBox.Show(
             "Place this order?" & Environment.NewLine &
@@ -140,13 +132,9 @@ Public Class CashierDashboard
             MessageBoxIcon.Question
         )
 
-        Try
-            If result = DialogResult.Yes Then
-                Dim orderId = dbCasher.PlaceOrder(
-                    orderType,
-                    paymentMethod,
-                    orderItems
-                )
+        If result = DialogResult.Yes Then
+            Try
+                Dim orderId = dbCasher.PlaceOrder(orderType, paymentMethod, orderItems)
 
                 orderItems.Clear()
                 orderBinding.ResetBindings(False)
@@ -163,9 +151,9 @@ Public Class CashierDashboard
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information
                 )
-            End If
-        Catch ex As Exception
-            HandleNormalException("Failed to place an order", ex)
-        End Try
+            Catch ex As Exception
+                HandleNormalException("Failed to place an order", ex)
+            End Try
+        End If
     End Sub
 End Class

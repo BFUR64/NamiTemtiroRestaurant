@@ -58,8 +58,10 @@ Partial Class CashierDashboard
         ' 
         DataGridView_OrderList.AllowUserToAddRows = False
         DataGridView_OrderList.AllowUserToDeleteRows = False
+        DataGridView_OrderList.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
         DataGridView_OrderList.ColumnHeadersHeight = 29
         DataGridView_OrderList.Location = New Point(140, 191)
+        DataGridView_OrderList.MultiSelect = False
         DataGridView_OrderList.Name = "DataGridView_OrderList"
         DataGridView_OrderList.ReadOnly = True
         DataGridView_OrderList.RowHeadersWidth = 51

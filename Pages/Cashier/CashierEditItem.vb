@@ -8,18 +8,29 @@
         Me.selectedItem = item
         Me.orderBinding = orderBinding
 
-        TextBox_Quantity.Text = selectedItem.Quantity.ToString
+        TextBox_Quantity.Text = selectedItem.Quantity.ToString()
     End Sub
 
     Private Sub Button_Save_Click(sender As Object, e As EventArgs) Handles Button_Save.Click
-        selectedItem.Quantity = Integer.Parse(TextBox_Quantity.Text)
-        orderBinding.ResetBindings(False)
-        Me.Close()
+        SaveChanges()
     End Sub
 
     Private Sub TextBox_Quantity_KeyDown(sender As Object, e As KeyEventArgs) Handles TextBox_Quantity.KeyDown
         If e.KeyValue = Keys.Enter Then
-            Button_Save.PerformClick()
+            SaveChanges()
         End If
+    End Sub
+
+    Private Sub SaveChanges()
+        Dim quantity = TextBox_Quantity.Text
+
+        If quantity <= 0 Then
+            MessageBox.Show("Please enter a quantity greater than 0.", "Invalid Quantity", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Return
+        End If
+
+        selectedItem.Quantity = Integer.Parse(quantity)
+        orderBinding.ResetBindings(False)
+        Me.Close()
     End Sub
 End Class

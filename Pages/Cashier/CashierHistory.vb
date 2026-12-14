@@ -18,7 +18,7 @@ Public Class CashierHistory
         Try
             DataGridView_History.DataSource = dbCashier.GetOrderHistory(DateTimePicker_History.Value)
         Catch ex As Exception
-            MessageExceptions.HandleNormalException("Database Error", ex)
+            HandleNormalException("Database Error", ex)
         End Try
     End Sub
 

@@ -18,7 +18,6 @@ Public Class LoginPage
 
     Private Sub Login_KeyDown(sender As Object, e As KeyEventArgs) Handles TextBox_Username.KeyDown, TextBox_Password.KeyDown
         If e.KeyCode = Keys.Enter Then
-            e.SuppressKeyPress = True
             Attempt_Login()
         End If
     End Sub
@@ -28,11 +27,11 @@ Public Class LoginPage
 
         If userResult.IsSuccess Then
             If userResult.IsAdmin Then
-                MessageBox.Show($"Welcome back, {TextBox_Username.Text}!", "Login Successful: ADMIN", MessageBoxButtons.OK, MessageBoxIcon.Information)
-                Navigator.NavigateTo(New AdminPage(connection))
+                MessageBox.Show($"Welcome back, {userResult.Username}!", "Login Successful: ADMIN", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                NavigateTo(New AdminPage(connection))
             Else
-                MessageBox.Show($"Welcome back, {TextBox_Username.Text}!", "Login Successful: CASHIER", MessageBoxButtons.OK, MessageBoxIcon.Information)
-                Navigator.NavigateTo(New CashierDashboard(connection))
+                MessageBox.Show($"Welcome back, {userResult.Username}!", "Login Successful: CASHIER", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                NavigateTo(New CashierDashboard(connection))
             End If
 
         Else

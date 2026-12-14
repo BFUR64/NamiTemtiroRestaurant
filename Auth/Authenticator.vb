@@ -11,9 +11,11 @@ Class Authenticator
     Public Function CheckCredentials(username As String, password As String) As UserDetails
         DbUtils.AttemptConnection(connection)
 
+        Dim normalizedUsername = username.ToLower()
+
         Dim queryString = "SELECT * FROM users WHERE username = @username"
         Dim command As New MySqlCommand(queryString, connection)
-        command.Parameters.AddWithValue("@username", username.ToLower())
+        command.Parameters.AddWithValue("@username", normalizedUsername)
 
         Dim reader = command.ExecuteReader()
 
@@ -24,7 +26,7 @@ Class Authenticator
 
                 Dim success = Verify(password, passwordHash)
 
-                Return New UserDetails(success, isAdmin)
+                Return New UserDetails(normalizedUsername, success, isAdmin)
 
                 reader.Close()
             End If
@@ -32,6 +34,6 @@ Class Authenticator
             HandleFatalException("A fatal error occurred", ex)
         End Try
 
-        Return New UserDetails(False)
+        Return New UserDetails(normalizedUsername, False)
     End Function
 End Class
