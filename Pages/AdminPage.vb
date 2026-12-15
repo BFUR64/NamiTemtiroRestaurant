@@ -4,88 +4,44 @@ Imports System.Windows.Forms.DataVisualization.Charting
 Public Class AdminPage
     Private connection As MySqlConnection
     Private bestSellingReport As DataTable
+    Private categorySalesReport As DataTable
 
-    Public Sub New()
-        InitializeComponent()
-    End Sub
+    Private dbAdmin As DbAdmin
 
     Public Sub New(connection As MySqlConnection)
-        Me.New()
-
         Me.connection = connection
+        Me.dbAdmin = New DbAdmin(connection)
 
+        InitializeComponent()
         UpdateDateFilterVisibility()
         LoadReports()
     End Sub
 
     Private Sub LoadReports()
         Try
-            Dim monthlySales = GetReport(
-                "SELECT DATE_FORMAT(o.order_datetime, '%Y-%m') AS SaleMonth, " &
-                "SUM(oi.quantity * oi.historical_product_price) AS TotalSales " &
-                "FROM orders o INNER JOIN order_items oi ON o.order_id = oi.fk_order_id " &
-                "GROUP BY YEAR(o.order_datetime), MONTH(o.order_datetime) " &
-                "ORDER BY YEAR(o.order_datetime), MONTH(o.order_datetime)",
-                False
-            )
+            Dim month = DateTimePicker_Month.Value
+
+            Dim monthlySales = dbAdmin.GetMonthlySalesReport()
             DataGridView_MonthlySales.DataSource = monthlySales
             SetChartData(Chart_MonthlySales, monthlySales, "SaleMonth")
 
-            bestSellingReport = GetReport(
-                "SELECT p.product_name AS ProductName, SUM(oi.quantity) AS QuantitySold " &
-                "FROM orders o " &
-                "INNER JOIN order_items oi ON o.order_id = oi.fk_order_id " &
-                "INNER JOIN products p ON oi.fk_product_id = p.product_id " &
-                "WHERE o.order_datetime >= @startDate AND o.order_datetime < @endDate " &
-                "GROUP BY p.product_id, p.product_name " &
-                "ORDER BY QuantitySold DESC, p.product_name",
-                True
-            )
+            bestSellingReport = dbAdmin.GetBestSellingReport(month)
             DataGridView_BestSelling.DataSource = bestSellingReport
             SetBestSellingChart()
 
-            DataGridView_Inventory.DataSource = GetReport(
-                "SELECT product_name AS ProductName, " &
-                "CASE WHEN is_available = 1 THEN 'Available' ELSE 'Not Available' END AS Availability " &
-                "FROM products ORDER BY product_name",
-                False
-            )
+            categorySalesReport = dbAdmin.GetCategorySalesReport(month)
+            DataGridView_CategorySales.DataSource = categorySalesReport
+            SetCategorySalesChart()
 
-            Dim salesTrends = GetReport(
-                "SELECT DATE(o.order_datetime) AS SaleDate, " &
-                "COUNT(DISTINCT o.order_id) AS OrderCount, " &
-                "SUM(oi.quantity * oi.historical_product_price) AS TotalSales " &
-                "FROM orders o INNER JOIN order_items oi ON o.order_id = oi.fk_order_id " &
-                "WHERE o.order_datetime >= @startDate AND o.order_datetime < @endDate " &
-                "GROUP BY DATE(o.order_datetime) ORDER BY SaleDate",
-                True
-            )
+            Dim salesTrends = dbAdmin.GetSalesTrendsReport(month)
             DataGridView_SalesTrends.DataSource = salesTrends
             SetChartData(Chart_SalesTrends, salesTrends, "SaleDate")
 
-            FormatSalesColumns()
+            FormatReportColumns()
         Catch ex As Exception
             HandleNormalException("Failed to load reports", ex)
         End Try
     End Sub
-
-    Private Function GetReport(queryString As String, filterByMonth As Boolean) As DataTable
-        DbUtils.AttemptConnection(connection)
-
-        Dim report As New DataTable()
-        Dim adapter As New MySqlDataAdapter(queryString, connection)
-
-        If filterByMonth Then
-            Dim startDate = New DateTime(DateTimePicker_Month.Value.Year, DateTimePicker_Month.Value.Month, 1)
-            adapter.SelectCommand.Parameters.AddWithValue("@startDate", startDate)
-            adapter.SelectCommand.Parameters.AddWithValue("@endDate", startDate.AddMonths(1))
-        End If
-
-        adapter.Fill(report)
-        adapter.Dispose()
-
-        Return report
-    End Function
 
     Private Sub SetChartData(chart As Chart, report As DataTable, xColumn As String)
         Dim series = chart.Series("Sales")
@@ -120,10 +76,36 @@ Public Class AdminPage
         Next
     End Sub
 
-    Private Sub FormatSalesColumns()
-        For Each dataGridView In New DataGridView() {DataGridView_MonthlySales, DataGridView_SalesTrends}
+    Private Sub SetCategorySalesChart()
+        Dim series = Chart_CategorySales.Series("Categories")
+        series.Points.Clear()
+
+        If categorySalesReport Is Nothing Then
+            Return
+        End If
+
+        For Each row As DataRow In categorySalesReport.Rows
+            Dim pointIndex = series.Points.AddY(Convert.ToDouble(row("TotalRevenue")))
+            series.Points(pointIndex).AxisLabel = row("CategoryName").ToString()
+        Next
+    End Sub
+
+    Private Sub FormatReportColumns()
+        For Each dataGridView In New DataGridView() {
+            DataGridView_MonthlySales,
+            DataGridView_SalesTrends,
+            DataGridView_CategorySales
+        }
             If dataGridView.Columns.Contains("TotalSales") Then
                 dataGridView.Columns("TotalSales").DefaultCellStyle.Format = "₱ #,##0.00"
+            End If
+
+            If dataGridView.Columns.Contains("TotalRevenue") Then
+                dataGridView.Columns("TotalRevenue").DefaultCellStyle.Format = "₱ #,##0.00"
+            End If
+
+            If dataGridView.Columns.Contains("RevenueContribution") Then
+                dataGridView.Columns("RevenueContribution").DefaultCellStyle.Format = "0.00'%'"
             End If
         Next
     End Sub
@@ -141,7 +123,9 @@ Public Class AdminPage
     End Sub
 
     Private Sub UpdateDateFilterVisibility()
-        Dim showDateFilter = TabControl_Reports.SelectedIndex = 1 OrElse TabControl_Reports.SelectedIndex = 3
+        Dim showDateFilter = TabControl_Reports.SelectedIndex = 1 OrElse
+                             TabControl_Reports.SelectedIndex = 2 OrElse
+                             TabControl_Reports.SelectedIndex = 3
         Dim showProductLimit = TabControl_Reports.SelectedIndex = 1
 
         Label_Month.Visible = showDateFilter
@@ -154,8 +138,7 @@ Public Class AdminPage
         Dim result = MessageBox.Show("Are you sure you want to logout?", "Logout Confirmation", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
 
         If result = DialogResult.Yes Then
-            Navigator.NavigateTo(New LoginPage(connection))
-
+            NavigateTo(New LoginPage(connection))
             MessageBox.Show("Thank you for using the system. You have been logged out.", "Logout Successful", MessageBoxButtons.OK, MessageBoxIcon.Information)
         End If
     End Sub

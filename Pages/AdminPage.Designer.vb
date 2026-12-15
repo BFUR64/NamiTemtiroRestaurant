@@ -20,27 +20,32 @@ Partial Class AdminPage
     'NOTE: The following procedure is required by the Windows Form Designer
     'It can be modified using the Windows Form Designer.  
     'Do not modify it using the code editor.
-    <System.Diagnostics.DebuggerStepThrough()> _
+    <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
+        Dim Legend_CategorySales As New System.Windows.Forms.DataVisualization.Charting.Legend("Legend1")
         Dim ChartArea_MonthlySales As New System.Windows.Forms.DataVisualization.Charting.ChartArea("ChartArea1")
         Dim Series_MonthlySales As New System.Windows.Forms.DataVisualization.Charting.Series("Sales")
         Dim ChartArea_BestSelling As New System.Windows.Forms.DataVisualization.Charting.ChartArea("ChartArea1")
         Dim Series_BestSelling As New System.Windows.Forms.DataVisualization.Charting.Series("Products")
+        Dim ChartArea_CategorySales As New System.Windows.Forms.DataVisualization.Charting.ChartArea("ChartArea1")
+        Dim Series_CategorySales As New System.Windows.Forms.DataVisualization.Charting.Series("Categories")
         Dim ChartArea_SalesTrends As New System.Windows.Forms.DataVisualization.Charting.ChartArea("ChartArea1")
         Dim Series_SalesTrends As New System.Windows.Forms.DataVisualization.Charting.Series("Sales")
         DataGridView_MonthlySales = New DataGridView()
         DataGridView_BestSelling = New DataGridView()
-        DataGridView_Inventory = New DataGridView()
+        DataGridView_CategorySales = New DataGridView()
         DataGridView_SalesTrends = New DataGridView()
         Chart_MonthlySales = New System.Windows.Forms.DataVisualization.Charting.Chart()
         Chart_BestSelling = New System.Windows.Forms.DataVisualization.Charting.Chart()
+        Chart_CategorySales = New System.Windows.Forms.DataVisualization.Charting.Chart()
         Chart_SalesTrends = New System.Windows.Forms.DataVisualization.Charting.Chart()
         SplitContainer_MonthlySales = New SplitContainer()
         SplitContainer_BestSelling = New SplitContainer()
+        SplitContainer_CategorySales = New SplitContainer()
         SplitContainer_SalesTrends = New SplitContainer()
         TabPage_MonthlySales = New TabPage()
         TabPage_BestSelling = New TabPage()
-        TabPage_Inventory = New TabPage()
+        TabPage_CategorySales = New TabPage()
         TabPage_SalesTrends = New TabPage()
         TabControl_Reports = New TabControl()
         Label_Month = New Label()
@@ -51,15 +56,16 @@ Partial Class AdminPage
         Button_Logout = New Button()
         CType(DataGridView_MonthlySales, ComponentModel.ISupportInitialize).BeginInit()
         CType(DataGridView_BestSelling, ComponentModel.ISupportInitialize).BeginInit()
-        CType(DataGridView_Inventory, ComponentModel.ISupportInitialize).BeginInit()
+        CType(DataGridView_CategorySales, ComponentModel.ISupportInitialize).BeginInit()
         CType(DataGridView_SalesTrends, ComponentModel.ISupportInitialize).BeginInit()
         CType(Chart_MonthlySales, ComponentModel.ISupportInitialize).BeginInit()
         CType(Chart_BestSelling, ComponentModel.ISupportInitialize).BeginInit()
+        CType(Chart_CategorySales, ComponentModel.ISupportInitialize).BeginInit()
         CType(Chart_SalesTrends, ComponentModel.ISupportInitialize).BeginInit()
         CType(NumericUpDown_TopProducts, ComponentModel.ISupportInitialize).BeginInit()
         TabPage_MonthlySales.SuspendLayout()
         TabPage_BestSelling.SuspendLayout()
-        TabPage_Inventory.SuspendLayout()
+        TabPage_CategorySales.SuspendLayout()
         TabPage_SalesTrends.SuspendLayout()
         TabControl_Reports.SuspendLayout()
         SuspendLayout()
@@ -92,19 +98,19 @@ Partial Class AdminPage
         DataGridView_BestSelling.Size = New Size(1060, 601)
         DataGridView_BestSelling.TabIndex = 0
         ' 
-        ' DataGridView_Inventory
+        ' DataGridView_CategorySales
         ' 
-        DataGridView_Inventory.AllowUserToAddRows = False
-        DataGridView_Inventory.AllowUserToDeleteRows = False
-        DataGridView_Inventory.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
-        DataGridView_Inventory.ColumnHeadersHeight = 29
-        DataGridView_Inventory.Dock = DockStyle.Fill
-        DataGridView_Inventory.Location = New Point(3, 3)
-        DataGridView_Inventory.Name = "DataGridView_Inventory"
-        DataGridView_Inventory.ReadOnly = True
-        DataGridView_Inventory.RowHeadersWidth = 51
-        DataGridView_Inventory.Size = New Size(1060, 601)
-        DataGridView_Inventory.TabIndex = 0
+        DataGridView_CategorySales.AllowUserToAddRows = False
+        DataGridView_CategorySales.AllowUserToDeleteRows = False
+        DataGridView_CategorySales.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+        DataGridView_CategorySales.ColumnHeadersHeight = 29
+        DataGridView_CategorySales.Dock = DockStyle.Fill
+        DataGridView_CategorySales.Location = New Point(3, 3)
+        DataGridView_CategorySales.Name = "DataGridView_CategorySales"
+        DataGridView_CategorySales.ReadOnly = True
+        DataGridView_CategorySales.RowHeadersWidth = 51
+        DataGridView_CategorySales.Size = New Size(1060, 601)
+        DataGridView_CategorySales.TabIndex = 0
         ' 
         ' DataGridView_SalesTrends
         ' 
@@ -123,6 +129,7 @@ Partial Class AdminPage
         ' Chart_MonthlySales
         ' 
         Chart_MonthlySales.ChartAreas.Add(ChartArea_MonthlySales)
+        Chart_MonthlySales.BackColor = System.Drawing.Color.White
         Chart_MonthlySales.Dock = DockStyle.Fill
         Chart_MonthlySales.Location = New Point(0, 0)
         Chart_MonthlySales.Name = "Chart_MonthlySales"
@@ -130,7 +137,12 @@ Partial Class AdminPage
         Series_MonthlySales.ChartArea = "ChartArea1"
         Series_MonthlySales.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Column
         Series_MonthlySales.IsXValueIndexed = True
+        ChartArea_MonthlySales.BackColor = System.Drawing.Color.White
         ChartArea_MonthlySales.AxisX.Interval = 1
+        ChartArea_MonthlySales.AxisX.LabelStyle.ForeColor = System.Drawing.Color.Black
+        ChartArea_MonthlySales.AxisX.MajorGrid.LineColor = System.Drawing.Color.LightGray
+        ChartArea_MonthlySales.AxisY.LabelStyle.ForeColor = System.Drawing.Color.Black
+        ChartArea_MonthlySales.AxisY.MajorGrid.LineColor = System.Drawing.Color.LightGray
         Chart_MonthlySales.Size = New Size(1060, 294)
         Chart_MonthlySales.TabIndex = 0
         Chart_MonthlySales.Text = "Monthly Sales"
@@ -138,6 +150,7 @@ Partial Class AdminPage
         ' Chart_BestSelling
         ' 
         Chart_BestSelling.ChartAreas.Add(ChartArea_BestSelling)
+        Chart_BestSelling.BackColor = System.Drawing.Color.White
         Chart_BestSelling.Dock = DockStyle.Fill
         Chart_BestSelling.Location = New Point(0, 0)
         Chart_BestSelling.Name = "Chart_BestSelling"
@@ -145,15 +158,40 @@ Partial Class AdminPage
         Series_BestSelling.ChartArea = "ChartArea1"
         Series_BestSelling.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Bar
         Series_BestSelling.IsXValueIndexed = True
+        ChartArea_BestSelling.BackColor = System.Drawing.Color.White
         ChartArea_BestSelling.AxisY.Interval = 1
         ChartArea_BestSelling.AxisY.IsReversed = True
+        ChartArea_BestSelling.AxisX.LabelStyle.ForeColor = System.Drawing.Color.Black
+        ChartArea_BestSelling.AxisX.MajorGrid.LineColor = System.Drawing.Color.LightGray
+        ChartArea_BestSelling.AxisY.LabelStyle.ForeColor = System.Drawing.Color.Black
+        ChartArea_BestSelling.AxisY.MajorGrid.LineColor = System.Drawing.Color.LightGray
         Chart_BestSelling.Size = New Size(1060, 294)
         Chart_BestSelling.TabIndex = 0
         Chart_BestSelling.Text = "Best-Selling Products"
         ' 
+        ' Chart_CategorySales
+        ' 
+        Chart_CategorySales.ChartAreas.Add(ChartArea_CategorySales)
+        Chart_CategorySales.BackColor = System.Drawing.Color.White
+        Chart_CategorySales.Dock = DockStyle.Fill
+        Chart_CategorySales.Location = New Point(0, 0)
+        Chart_CategorySales.Name = "Chart_CategorySales"
+        Chart_CategorySales.Series.Add(Series_CategorySales)
+        Chart_CategorySales.Legends.Add(Legend_CategorySales)
+        Series_CategorySales.ChartArea = "ChartArea1"
+        Series_CategorySales.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Pie
+        Series_CategorySales.IsXValueIndexed = True
+        Series_CategorySales.Label = "#PERCENT{P1}"
+        Legend_CategorySales.Docking = System.Windows.Forms.DataVisualization.Charting.Docking.Bottom
+        ChartArea_CategorySales.BackColor = System.Drawing.Color.White
+        Chart_CategorySales.Size = New Size(1060, 294)
+        Chart_CategorySales.TabIndex = 0
+        Chart_CategorySales.Text = "Sales by Category"
+        ' 
         ' Chart_SalesTrends
         ' 
         Chart_SalesTrends.ChartAreas.Add(ChartArea_SalesTrends)
+        Chart_SalesTrends.BackColor = System.Drawing.Color.White
         Chart_SalesTrends.Dock = DockStyle.Fill
         Chart_SalesTrends.Location = New Point(0, 0)
         Chart_SalesTrends.Name = "Chart_SalesTrends"
@@ -161,7 +199,12 @@ Partial Class AdminPage
         Series_SalesTrends.ChartArea = "ChartArea1"
         Series_SalesTrends.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line
         Series_SalesTrends.IsXValueIndexed = True
+        ChartArea_SalesTrends.BackColor = System.Drawing.Color.White
         ChartArea_SalesTrends.AxisX.Interval = 1
+        ChartArea_SalesTrends.AxisX.LabelStyle.ForeColor = System.Drawing.Color.Black
+        ChartArea_SalesTrends.AxisX.MajorGrid.LineColor = System.Drawing.Color.LightGray
+        ChartArea_SalesTrends.AxisY.LabelStyle.ForeColor = System.Drawing.Color.Black
+        ChartArea_SalesTrends.AxisY.MajorGrid.LineColor = System.Drawing.Color.LightGray
         Chart_SalesTrends.Size = New Size(1060, 294)
         Chart_SalesTrends.TabIndex = 0
         Chart_SalesTrends.Text = "Sales Trends"
@@ -189,6 +232,18 @@ Partial Class AdminPage
         SplitContainer_BestSelling.Size = New Size(1060, 601)
         SplitContainer_BestSelling.SplitterDistance = 294
         SplitContainer_BestSelling.TabIndex = 1
+        ' 
+        ' SplitContainer_CategorySales
+        ' 
+        SplitContainer_CategorySales.Dock = DockStyle.Fill
+        SplitContainer_CategorySales.Location = New Point(3, 3)
+        SplitContainer_CategorySales.Name = "SplitContainer_CategorySales"
+        SplitContainer_CategorySales.Orientation = Orientation.Horizontal
+        SplitContainer_CategorySales.Panel1.Controls.Add(Chart_CategorySales)
+        SplitContainer_CategorySales.Panel2.Controls.Add(DataGridView_CategorySales)
+        SplitContainer_CategorySales.Size = New Size(1060, 601)
+        SplitContainer_CategorySales.SplitterDistance = 294
+        SplitContainer_CategorySales.TabIndex = 1
         ' 
         ' SplitContainer_SalesTrends
         ' 
@@ -224,16 +279,16 @@ Partial Class AdminPage
         TabPage_BestSelling.Text = "Best-Selling Products"
         TabPage_BestSelling.UseVisualStyleBackColor = True
         ' 
-        ' TabPage_Inventory
+        ' TabPage_CategorySales
         ' 
-        TabPage_Inventory.Controls.Add(DataGridView_Inventory)
-        TabPage_Inventory.Location = New Point(4, 29)
-        TabPage_Inventory.Name = "TabPage_Inventory"
-        TabPage_Inventory.Padding = New Padding(3)
-        TabPage_Inventory.Size = New Size(1066, 607)
-        TabPage_Inventory.TabIndex = 2
-        TabPage_Inventory.Text = "Inventory Analysis"
-        TabPage_Inventory.UseVisualStyleBackColor = True
+        TabPage_CategorySales.Controls.Add(SplitContainer_CategorySales)
+        TabPage_CategorySales.Location = New Point(4, 29)
+        TabPage_CategorySales.Name = "TabPage_CategorySales"
+        TabPage_CategorySales.Padding = New Padding(3)
+        TabPage_CategorySales.Size = New Size(1066, 607)
+        TabPage_CategorySales.TabIndex = 2
+        TabPage_CategorySales.Text = "Sales by Category"
+        TabPage_CategorySales.UseVisualStyleBackColor = True
         ' 
         ' TabPage_SalesTrends
         ' 
@@ -250,7 +305,7 @@ Partial Class AdminPage
         ' 
         TabControl_Reports.Controls.Add(TabPage_MonthlySales)
         TabControl_Reports.Controls.Add(TabPage_BestSelling)
-        TabControl_Reports.Controls.Add(TabPage_Inventory)
+        TabControl_Reports.Controls.Add(TabPage_CategorySales)
         TabControl_Reports.Controls.Add(TabPage_SalesTrends)
         TabControl_Reports.Location = New Point(3, 75)
         TabControl_Reports.Name = "TabControl_Reports"
@@ -313,7 +368,7 @@ Partial Class AdminPage
         ' 
         ' AdminPage
         ' 
-        AutoScaleDimensions = New SizeF(8F, 20F)
+        AutoScaleDimensions = New SizeF(8.0F, 20.0F)
         AutoScaleMode = AutoScaleMode.Font
         Controls.Add(TabControl_Reports)
         Controls.Add(NumericUpDown_TopProducts)
@@ -326,15 +381,16 @@ Partial Class AdminPage
         Size = New Size(1080, 720)
         CType(DataGridView_MonthlySales, ComponentModel.ISupportInitialize).EndInit()
         CType(DataGridView_BestSelling, ComponentModel.ISupportInitialize).EndInit()
-        CType(DataGridView_Inventory, ComponentModel.ISupportInitialize).EndInit()
+        CType(DataGridView_CategorySales, ComponentModel.ISupportInitialize).EndInit()
         CType(DataGridView_SalesTrends, ComponentModel.ISupportInitialize).EndInit()
         CType(Chart_MonthlySales, ComponentModel.ISupportInitialize).EndInit()
         CType(Chart_BestSelling, ComponentModel.ISupportInitialize).EndInit()
+        CType(Chart_CategorySales, ComponentModel.ISupportInitialize).EndInit()
         CType(Chart_SalesTrends, ComponentModel.ISupportInitialize).EndInit()
         CType(NumericUpDown_TopProducts, ComponentModel.ISupportInitialize).EndInit()
         TabPage_MonthlySales.ResumeLayout(False)
         TabPage_BestSelling.ResumeLayout(False)
-        TabPage_Inventory.ResumeLayout(False)
+        TabPage_CategorySales.ResumeLayout(False)
         TabPage_SalesTrends.ResumeLayout(False)
         TabControl_Reports.ResumeLayout(False)
         ResumeLayout(False)
@@ -348,17 +404,19 @@ Partial Class AdminPage
     Friend WithEvents TabControl_Reports As TabControl
     Friend WithEvents TabPage_MonthlySales As TabPage
     Friend WithEvents TabPage_BestSelling As TabPage
-    Friend WithEvents TabPage_Inventory As TabPage
+    Friend WithEvents TabPage_CategorySales As TabPage
     Friend WithEvents TabPage_SalesTrends As TabPage
     Friend WithEvents DataGridView_MonthlySales As DataGridView
     Friend WithEvents DataGridView_BestSelling As DataGridView
-    Friend WithEvents DataGridView_Inventory As DataGridView
+    Friend WithEvents DataGridView_CategorySales As DataGridView
     Friend WithEvents DataGridView_SalesTrends As DataGridView
     Friend WithEvents Chart_MonthlySales As System.Windows.Forms.DataVisualization.Charting.Chart
     Friend WithEvents Chart_BestSelling As System.Windows.Forms.DataVisualization.Charting.Chart
+    Friend WithEvents Chart_CategorySales As System.Windows.Forms.DataVisualization.Charting.Chart
     Friend WithEvents Chart_SalesTrends As System.Windows.Forms.DataVisualization.Charting.Chart
     Friend WithEvents SplitContainer_MonthlySales As SplitContainer
     Friend WithEvents SplitContainer_BestSelling As SplitContainer
+    Friend WithEvents SplitContainer_CategorySales As SplitContainer
     Friend WithEvents SplitContainer_SalesTrends As SplitContainer
     Friend WithEvents Label_TopProducts As Label
     Friend WithEvents NumericUpDown_TopProducts As NumericUpDown
