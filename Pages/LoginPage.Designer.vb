@@ -29,6 +29,7 @@ Partial Class LoginPage
         Label_Password = New Label()
         TextBox_Username = New TextBox()
         Label_Username = New Label()
+        Label_Title = New Label()
         Panel_Login.SuspendLayout()
         SuspendLayout()
         ' 
@@ -98,16 +99,28 @@ Partial Class LoginPage
         Label_Username.TabIndex = 0
         Label_Username.Text = "Username"
         ' 
+        ' Label_Title
+        ' 
+        Label_Title.AutoSize = True
+        Label_Title.Font = New Font("Segoe UI", 39F, FontStyle.Bold)
+        Label_Title.Location = New Point(223, 108)
+        Label_Title.Name = "Label_Title"
+        Label_Title.Size = New Size(635, 87)
+        Label_Title.TabIndex = 2
+        Label_Title.Text = "Nelia's Eatery P.O.S."
+        ' 
         ' LoginPage
         ' 
         AutoScaleDimensions = New SizeF(8F, 20F)
         AutoScaleMode = AutoScaleMode.Font
+        Controls.Add(Label_Title)
         Controls.Add(Panel_Login)
         Name = "LoginPage"
         Size = New Size(1080, 720)
         Panel_Login.ResumeLayout(False)
         Panel_Login.PerformLayout()
         ResumeLayout(False)
+        PerformLayout()
     End Sub
 
     Friend WithEvents Panel_Login As Panel
@@ -117,5 +130,6 @@ Partial Class LoginPage
     Friend WithEvents Label_Password As Label
     Friend WithEvents TextBox_Username As TextBox
     Friend WithEvents Label_Username As Label
+    Friend WithEvents Label_Title As Label
 
 End Class
