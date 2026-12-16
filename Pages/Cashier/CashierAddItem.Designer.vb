@@ -44,6 +44,7 @@ Partial Class CashierAddItem
         DataGridView_AddItem.MultiSelect = False
         DataGridView_AddItem.Name = "DataGridView_AddItem"
         DataGridView_AddItem.ReadOnly = True
+        DataGridView_AddItem.RowHeadersVisible = False
         DataGridView_AddItem.RowHeadersWidth = 51
         DataGridView_AddItem.SelectionMode = DataGridViewSelectionMode.FullRowSelect
         DataGridView_AddItem.Size = New Size(700, 300)
