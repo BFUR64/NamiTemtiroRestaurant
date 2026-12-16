@@ -64,6 +64,7 @@ Partial Class CashierDashboard
         DataGridView_OrderList.MultiSelect = False
         DataGridView_OrderList.Name = "DataGridView_OrderList"
         DataGridView_OrderList.ReadOnly = True
+        DataGridView_OrderList.RowHeadersVisible = False
         DataGridView_OrderList.RowHeadersWidth = 51
         DataGridView_OrderList.Size = New Size(800, 320)
         DataGridView_OrderList.TabIndex = 3

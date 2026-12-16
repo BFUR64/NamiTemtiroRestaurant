@@ -39,6 +39,7 @@ Partial Class CashierHistory
         DataGridView_History.MultiSelect = False
         DataGridView_History.Name = "DataGridView_History"
         DataGridView_History.ReadOnly = True
+        DataGridView_History.RowHeadersVisible = False
         DataGridView_History.RowHeadersWidth = 51
         DataGridView_History.SelectionMode = DataGridViewSelectionMode.FullRowSelect
         DataGridView_History.Size = New Size(776, 393)
