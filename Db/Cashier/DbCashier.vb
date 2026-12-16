@@ -1,5 +1,7 @@
 ﻿Imports System.ComponentModel
+Imports System.Windows.Forms.VisualStyles
 Imports MySql.Data.MySqlClient
+Imports Mysqlx.XDevAPI.Common
 
 Public Class DbCashier
     Dim connection As MySqlConnection
@@ -9,7 +11,7 @@ Public Class DbCashier
     End Sub
 
     Public Function GetOrderTypes() As List(Of String)
-        DbUtils.AttemptConnection(connection)
+        AttemptConnection(connection)
 
         Dim queryString = "SELECT * FROM order_types"
         Dim command As New MySqlCommand(queryString, connection)
@@ -32,7 +34,7 @@ Public Class DbCashier
     End Function
 
     Public Function GetPaymentMethods() As List(Of String)
-        DbUtils.AttemptConnection(connection)
+        AttemptConnection(connection)
 
         Dim queryString = "SELECT * FROM payment_methods"
         Dim command As New MySqlCommand(queryString, connection)
@@ -57,7 +59,7 @@ Public Class DbCashier
     Public Function GetProducts() As List(Of Product)
         Dim categories = GetCategories()
 
-        DbUtils.AttemptConnection(connection)
+        AttemptConnection(connection)
 
         Dim queryString = "SELECT * FROM products"
         Dim command As New MySqlCommand(queryString, connection)
@@ -97,7 +99,7 @@ Public Class DbCashier
     End Function
 
     Public Function GetCategories() As List(Of Category)
-        DbUtils.AttemptConnection(connection)
+        AttemptConnection(connection)
 
         Dim queryString = "SELECT * FROM categories"
         Dim command As New MySqlCommand(queryString, connection)
@@ -123,20 +125,20 @@ Public Class DbCashier
     End Function
 
     Public Function GetOrderHistory(selectedDate As DateTime) As DataTable
-        DbUtils.AttemptConnection(connection)
+        AttemptConnection(connection)
 
         Dim queryString As String =
             "SELECT " &
-            "o.order_id AS OrderID, " &
-            "o.order_datetime AS OrderDateTime, " &
-            "ot.order_type_name AS OrderType, " &
-            "pm.payment_method_name AS PaymentMethod, " &
-            "SUM(oi.quantity) AS Items, " &
-            "SUM(oi.quantity * oi.historical_product_price) AS OrderTotal " &
+                "o.order_id AS OrderID, " &
+                "o.order_datetime AS OrderDateTime, " &
+                "ot.order_type_name AS OrderType, " &
+                "pm.payment_method_name AS PaymentMethod, " &
+                "SUM(oi.quantity) AS Items, " &
+                "SUM(oi.quantity * oi.historical_product_price) AS OrderTotal " &
             "FROM orders o " &
-            "INNER JOIN order_items oi ON o.order_id = oi.fk_order_id " &
-            "INNER JOIN order_types ot ON o.fk_order_type_id = ot.order_type_id " &
-            "INNER JOIN payment_methods pm ON o.fk_payment_method_id = pm.payment_method_id " &
+                "INNER JOIN order_items oi ON o.order_id = oi.fk_order_id " &
+                "INNER JOIN order_types ot ON o.fk_order_type_id = ot.order_type_id " &
+                "INNER JOIN payment_methods pm ON o.fk_payment_method_id = pm.payment_method_id " &
             "WHERE o.order_datetime >= @startDate " &
             "AND o.order_datetime < @endDate " &
             "GROUP BY o.order_id, o.order_datetime, " &
@@ -150,38 +152,79 @@ Public Class DbCashier
         adapter.SelectCommand.Parameters.AddWithValue("@endDate", selectedDate.Date.AddDays(1))
 
         adapter.Fill(history)
-
         adapter.Dispose()
 
         Return history
     End Function
 
     Public Function PlaceOrder(orderType As String, paymentMethod As String, items As BindingList(Of OrderItem)) As Integer
-        DbUtils.AttemptConnection(connection)
+        AttemptConnection(connection)
 
-        ' Get order type ID
+        Dim transaction = connection.BeginTransaction()
+        Dim orderId = -1
+
+        Try
+            Dim orderTypeId As Integer = GetOrderTypeId(orderType)
+            Dim paymentMethodId As Integer = GetPaymentMethodId(paymentMethod)
+            orderId = InsertNewOrder(orderTypeId, paymentMethodId, transaction)
+
+            For Each item As OrderItem In items
+                Dim command = New MySqlCommand(
+                    "INSERT INTO order_items " &
+                    "(fk_order_id, fk_product_id, quantity, historical_product_price) " &
+                    "VALUES (@orderId, @productId, @quantity, @price)",
+                    connection,
+                    transaction
+                )
+
+                command.Parameters.AddWithValue("@orderId", orderId)
+                command.Parameters.AddWithValue("@productId", item.ProductID)
+                command.Parameters.AddWithValue("@quantity", item.Quantity)
+                command.Parameters.AddWithValue("@price", item.ProductPrice)
+
+                command.ExecuteNonQuery()
+            Next
+
+            transaction.Commit()
+        Catch ex As Exception
+            Try
+                transaction.Rollback()
+            Catch rollbackEx As Exception
+                Debug.WriteLine("Rollback failed: " & rollbackEx.Message)
+            End Try
+
+            HandleFatalException("Fatal error occurred when placing an order", ex)
+        End Try
+
+        Return orderId
+    End Function
+
+    Private Function GetOrderTypeId(orderType As String) As Integer
         Dim command As New MySqlCommand(
             "SELECT order_type_id FROM order_types WHERE order_type_name = @orderType",
             connection
         )
         command.Parameters.AddWithValue("@orderType", orderType)
 
-        Dim orderTypeId As Integer = Integer.Parse(command.ExecuteScalar())
+        Return Integer.Parse(command.ExecuteScalar())
+    End Function
 
-        ' Get payment method ID
-        command = New MySqlCommand(
+    Private Function GetPaymentMethodId(paymentMethod As String) As Integer
+        Dim command = New MySqlCommand(
             "SELECT payment_method_id FROM payment_methods WHERE payment_method_name = @paymentMethod",
             connection
         )
         command.Parameters.AddWithValue("@paymentMethod", paymentMethod)
 
-        Dim paymentMethodId As Integer = Integer.Parse(command.ExecuteScalar())
+        Return Integer.Parse(command.ExecuteScalar())
+    End Function
 
-        ' Insert order
-        command = New MySqlCommand(
+    Private Function InsertNewOrder(orderTypeId As Integer, paymentMethodId As Integer, transaction As MySqlTransaction) As Integer
+        Dim command = New MySqlCommand(
             "INSERT INTO orders (order_datetime, fk_order_type_id, fk_payment_method_id) " &
             "VALUES (@dateTime, @orderTypeId, @paymentMethodId)",
-            connection
+            connection,
+            transaction
         )
 
         command.Parameters.AddWithValue("@dateTime", DateTime.Now)
@@ -190,28 +233,8 @@ Public Class DbCashier
 
         command.ExecuteNonQuery()
 
-        ' Get generated order ID
-        command = New MySqlCommand("SELECT LAST_INSERT_ID()", connection)
+        command = New MySqlCommand("SELECT LAST_INSERT_ID()", connection, transaction)
 
-        Dim orderId As Integer = Convert.ToInt32(command.ExecuteScalar())
-
-        ' Insert order items
-        For Each item As OrderItem In items
-            command = New MySqlCommand(
-                "INSERT INTO order_items " &
-                "(fk_order_id, fk_product_id, quantity, historical_product_price) " &
-                "VALUES (@orderId, @productId, @quantity, @price)",
-                connection
-            )
-
-            command.Parameters.AddWithValue("@orderId", orderId)
-            command.Parameters.AddWithValue("@productId", item.ProductID)
-            command.Parameters.AddWithValue("@quantity", item.Quantity)
-            command.Parameters.AddWithValue("@price", item.ProductPrice)
-
-            command.ExecuteNonQuery()
-        Next
-
-        Return orderId
+        Return Integer.Parse(command.ExecuteScalar())
     End Function
 End Class
