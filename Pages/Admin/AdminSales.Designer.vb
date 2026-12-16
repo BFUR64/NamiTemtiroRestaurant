@@ -90,7 +90,7 @@ Partial Class AdminSales
         ' Label_Yearly
         ' 
         Label_Yearly.AutoSize = True
-        Label_Yearly.Location = New Point(419, 17)
+        Label_Yearly.Location = New Point(403, 17)
         Label_Yearly.Name = "Label_Yearly"
         Label_Yearly.Size = New Size(48, 20)
         Label_Yearly.TabIndex = 4
@@ -100,7 +100,7 @@ Partial Class AdminSales
         ' 
         DateTimePicker_YearlySales.CustomFormat = "yyyy"
         DateTimePicker_YearlySales.Format = DateTimePickerFormat.Custom
-        DateTimePicker_YearlySales.Location = New Point(473, 12)
+        DateTimePicker_YearlySales.Location = New Point(457, 12)
         DateTimePicker_YearlySales.Name = "DateTimePicker_YearlySales"
         DateTimePicker_YearlySales.Size = New Size(78, 27)
         DateTimePicker_YearlySales.TabIndex = 5
