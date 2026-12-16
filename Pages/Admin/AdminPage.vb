@@ -71,4 +71,9 @@ Public Class AdminPage
     Private Sub DateTimePicker_BestSellingProducts_Range_ValueChanged(sender As Object, e As EventArgs) Handles DateTimePicker_BestSellingProducts_Range.ValueChanged
         Initialize_DVG_BestSellingProducts()
     End Sub
+
+    Private Sub Button_MonthlySales_Click(sender As Object, e As EventArgs) Handles Button_MonthlySales.Click
+        Dim adminMonthlySales As New AdminSales(connection, dbAdmin)
+        adminMonthlySales.Show()
+    End Sub
 End Class

@@ -23,8 +23,7 @@ Partial Class AdminPage
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         Label_Title = New Label()
-        Button1 = New Button()
-        Button2 = New Button()
+        Button_MonthlySales = New Button()
         DataGridView_Inventory = New DataGridView()
         DataGridView_BestSellingProducts = New DataGridView()
         Label_Inventory = New Label()
@@ -48,23 +47,14 @@ Partial Class AdminPage
         Label_Title.TabIndex = 0
         Label_Title.Text = "Admin Reports"
         ' 
-        ' Button1
+        ' Button_MonthlySales
         ' 
-        Button1.Location = New Point(17, 40)
-        Button1.Name = "Button1"
-        Button1.Size = New Size(126, 29)
-        Button1.TabIndex = 1
-        Button1.Text = "Monthly Sales"
-        Button1.UseVisualStyleBackColor = True
-        ' 
-        ' Button2
-        ' 
-        Button2.Location = New Point(175, 40)
-        Button2.Name = "Button2"
-        Button2.Size = New Size(126, 29)
-        Button2.TabIndex = 2
-        Button2.Text = "Sales Trends"
-        Button2.UseVisualStyleBackColor = True
+        Button_MonthlySales.Location = New Point(17, 40)
+        Button_MonthlySales.Name = "Button_MonthlySales"
+        Button_MonthlySales.Size = New Size(126, 29)
+        Button_MonthlySales.TabIndex = 1
+        Button_MonthlySales.Text = "Sum of Sales"
+        Button_MonthlySales.UseVisualStyleBackColor = True
         ' 
         ' DataGridView_Inventory
         ' 
@@ -176,8 +166,7 @@ Partial Class AdminPage
         Controls.Add(Label_Inventory)
         Controls.Add(DataGridView_BestSellingProducts)
         Controls.Add(DataGridView_Inventory)
-        Controls.Add(Button2)
-        Controls.Add(Button1)
+        Controls.Add(Button_MonthlySales)
         Controls.Add(Label_Title)
         Name = "AdminPage"
         Size = New Size(1080, 720)
@@ -189,8 +178,7 @@ Partial Class AdminPage
     End Sub
 
     Friend WithEvents Label_Title As Label
-    Friend WithEvents Button1 As Button
-    Friend WithEvents Button2 As Button
+    Friend WithEvents Button_MonthlySales As Button
     Friend WithEvents DataGridView_Inventory As DataGridView
     Friend WithEvents DataGridView_BestSellingProducts As DataGridView
     Friend WithEvents Label_Inventory As Label

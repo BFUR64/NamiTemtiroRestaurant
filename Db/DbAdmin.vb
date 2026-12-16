@@ -81,4 +81,48 @@ Public Class DbAdmin
 
         Return dataTable
     End Function
+
+    Public Function GetSalesTable(selectedDate As DateTime, isYearly As Boolean) As DataTable
+        AttemptConnection(connection)
+
+        Dim query As String =
+            "SELECT c.category_name AS CategoryName, " &
+                "SUM(oi.quantity * oi.historical_product_price) AS TotalRevenue, " &
+                "SUM(oi.quantity) AS UnitsSold " &
+            "FROM categories c " &
+                "INNER JOIN products p ON p.fk_category_id = c.category_id " &
+                "INNER JOIN order_items oi ON oi.fk_product_id = p.product_id " &
+                "INNER JOIN orders o ON o.order_id = oi.fk_order_id " &
+            "WHERE o.order_datetime >= @startDate AND o.order_datetime < @endDate " &
+            "GROUP BY c.category_id, c.category_name " &
+            "ORDER BY TotalRevenue DESC, UnitsSold DESC"
+
+        Dim adapter As New MySqlDataAdapter(query, connection)
+
+        Dim startDate As DateTime
+        Dim endDate As DateTime
+
+        If isYearly Then
+            startDate = New DateTime(selectedDate.Year, 1, 1)
+            endDate = startDate.AddYears(1)
+        Else
+            startDate = New DateTime(selectedDate.Year, selectedDate.Month, 1)
+            endDate = startDate.AddMonths(1)
+        End If
+
+        adapter.SelectCommand.Parameters.AddWithValue("@startDate", startDate)
+        adapter.SelectCommand.Parameters.AddWithValue("@endDate", endDate)
+
+        Dim dataTable As New DataTable()
+
+        Try
+            adapter.Fill(dataTable)
+        Catch ex As Exception
+            HandleFatalException("Fatal error occurred when getting monthly sales report", ex)
+        End Try
+
+        adapter.Dispose()
+
+        Return dataTable
+    End Function
 End Class
