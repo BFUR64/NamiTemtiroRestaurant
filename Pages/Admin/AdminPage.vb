@@ -33,7 +33,8 @@ Public Class AdminPage
             .DataSource = categoriesTable,
             .DisplayMember = "category_name",
             .ValueMember = "category_id",
-            .DataPropertyName = "fk_category_id"
+            .DataPropertyName = "fk_category_id",
+            .DisplayStyle = DataGridViewComboBoxDisplayStyle.Nothing
         })
 
         DataGridView_Inventory.Columns.Add(New DataGridViewTextBoxColumn With {
