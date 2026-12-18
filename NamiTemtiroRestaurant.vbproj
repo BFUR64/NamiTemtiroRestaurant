@@ -30,6 +30,7 @@
 
   <ItemGroup>
     <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
+    <PackageReference Include="ini-parser" Version="2.5.2" />
     <PackageReference Include="MySql.Data" Version="26.10.0" />
     <PackageReference Include="Raffinert.FuzzySharp" Version="7.0.1" />
   </ItemGroup>
